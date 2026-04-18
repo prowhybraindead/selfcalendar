@@ -1,0 +1,3 @@
+-- Seed file intentionally minimal for Phase 1.
+-- Create users from Supabase Auth dashboard or admin API first.
+-- After users exist, user settings are auto-created by backend on first authenticated request.

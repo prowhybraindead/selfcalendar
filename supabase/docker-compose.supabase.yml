@@ -1,0 +1,21 @@
+version: '3.9'
+
+services:
+  supabase-db:
+    image: supabase/postgres:15.1.0.117
+    container_name: selfcalendar-supabase-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+      JWT_SECRET: your-super-long-jwt-secret-at-least-32-characters
+    ports:
+      - "54322:5432"
+    volumes:
+      - supabase_db_data:/var/lib/postgresql/data
+      - ./migrations:/docker-entrypoint-initdb.d/migrations
+      - ./seed.sql:/docker-entrypoint-initdb.d/999_seed.sql
+
+volumes:
+  supabase_db_data:

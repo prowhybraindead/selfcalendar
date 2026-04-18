@@ -1,0 +1,47 @@
+version: '3.9'
+
+services:
+  supabase-db:
+    image: supabase/postgres:15.1.0.117
+    container_name: selfcalendar-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+      JWT_SECRET: your-super-long-jwt-secret-at-least-32-characters
+    ports:
+      - '54322:5432'
+    volumes:
+      - supabase_db_data:/var/lib/postgresql/data
+      - ./supabase/migrations:/docker-entrypoint-initdb.d/migrations
+      - ./supabase/seed.sql:/docker-entrypoint-initdb.d/999_seed.sql
+
+  redis:
+    image: redis:7-alpine
+    container_name: selfcalendar-redis
+    restart: unless-stopped
+    ports:
+      - '6379:6379'
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: selfcalendar-backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env.example
+    environment:
+      APP_ENV: development
+      APP_PORT: 8000
+      REDIS_URL: redis://redis:6379/0
+      SUPABASE_URL: http://supabase-db:5432
+    ports:
+      - '8000:8000'
+    depends_on:
+      - redis
+      - supabase-db
+
+volumes:
+  supabase_db_data:
